@@ -21,4 +21,14 @@ export const authApi = {
         const res = await axiosInstance.post('/auth/refresh', { refreshToken });
         return res.data;
     },
+
+    verifyRegistrationOtp: async (email: string, otp: string): Promise<AuthResponse> => {
+        const res = await axiosInstance.post('/auth/verify-registration-otp', { email, otp });
+        return res.data;
+    },
+
+    verifyLoginOtp: async (email: string, otp: string): Promise<AuthResponse> => {
+        const res = await axiosInstance.post('/auth/verify-login-otp', { email, otp });
+        return res.data;
+    },
 };

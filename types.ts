@@ -8,6 +8,7 @@ export interface AuthResponse {
   name: string;
   email: string;
   role: Role;
+  requiresOtp?: boolean;
 }
 
 export interface User {

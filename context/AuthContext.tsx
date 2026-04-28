@@ -14,8 +14,10 @@ interface JwtPayload {
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
-  register: (name: string, email: string, password: string, role: Role) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<{ success: boolean; requiresOtp?: boolean }>;
+  register: (name: string, email: string, password: string, role: Role) => Promise<{ success: boolean; requiresOtp?: boolean }>;
+  verifyRegistrationOtp: (email: string, otp: string) => Promise<boolean>;
+  verifyLoginOtp: (email: string, otp: string) => Promise<boolean>;
   logout: () => void;
   isLoading: boolean;
 }
@@ -65,11 +67,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setUser(userObj);
   };
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<{ success: boolean; requiresOtp?: boolean }> => {
     try {
       const authData = await authApi.login(email, password);
+      if (authData.requiresOtp) {
+        return { success: true, requiresOtp: true };
+      }
       persistAuth(authData);
-      return true;
+      return { success: true, requiresOtp: false };
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.message ||
@@ -84,16 +89,47 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     email: string,
     password: string,
     role: Role
-  ): Promise<boolean> => {
+  ): Promise<{ success: boolean; requiresOtp?: boolean }> => {
     try {
       const authData = await authApi.register(name, email, password, role);
+      if (authData.requiresOtp) {
+        return { success: true, requiresOtp: true };
+      }
+      persistAuth(authData);
+      return { success: true, requiresOtp: false };
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        'Registration failed';
+      throw new Error(errorMessage);
+    }
+  };
+
+  const verifyRegistrationOtp = async (email: string, otp: string): Promise<boolean> => {
+    try {
+      const authData = await authApi.verifyRegistrationOtp(email, otp);
       persistAuth(authData);
       return true;
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.message ||
         error?.response?.data?.error ||
-        'Registration failed';
+        'OTP Verification failed';
+      throw new Error(errorMessage);
+    }
+  };
+
+  const verifyLoginOtp = async (email: string, otp: string): Promise<boolean> => {
+    try {
+      const authData = await authApi.verifyLoginOtp(email, otp);
+      persistAuth(authData);
+      return true;
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        'OTP Verification failed';
       throw new Error(errorMessage);
     }
   };
@@ -106,7 +142,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, register, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, register, verifyRegistrationOtp, verifyLoginOtp, logout, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

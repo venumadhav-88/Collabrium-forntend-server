@@ -48,8 +48,11 @@ const LoginPage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const success = await login(email, password);
-      if (success) {
+      const response = await login(email, password);
+      if (response.requiresOtp) {
+        toast.success('OTP sent to your email.');
+        navigate('/verify-otp', { state: { email, type: 'LOGIN', from: location.state?.from } });
+      } else if (response.success) {
         toast.success('Welcome back!');
         navigate(from, { replace: true });
       }
@@ -57,6 +60,7 @@ const LoginPage: React.FC = () => {
       const errorMsg = err?.message || 'Invalid email or password.';
       setError(errorMsg);
       toast.error(errorMsg);
+    } finally {
       setIsSubmitting(false);
     }
   };

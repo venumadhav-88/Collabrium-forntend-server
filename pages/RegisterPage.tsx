@@ -66,8 +66,11 @@ const RegisterPage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const success = await register(formData.name, formData.email, formData.password, formData.role);
-      if (success) {
+      const response = await register(formData.name, formData.email, formData.password, formData.role);
+      if (response.requiresOtp) {
+        toast.success('Account created! Please verify your email.');
+        navigate('/verify-otp', { state: { email: formData.email, type: 'REGISTRATION' } });
+      } else if (response.success) {
         toast.success('Account created! Redirecting to login...');
         setTimeout(() => navigate('/login'), 1500);
       }
@@ -75,6 +78,7 @@ const RegisterPage: React.FC = () => {
       const errorMsg = err?.message || 'Registration failed. Please try again.';
       setError(errorMsg);
       toast.error(errorMsg);
+    } finally {
       setIsSubmitting(false);
     }
   };

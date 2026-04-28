@@ -8,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import OtpVerification from './pages/OtpVerification';
 import DashboardLayout from './components/DashboardLayout';
 import AdminDashboard from './pages/AdminDashboard';
 import ProjectsView from './pages/ProjectsView';
@@ -51,6 +52,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/verify-otp" element={<OtpVerification />} />
 
       <Route
         path="/dashboard"
